@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TGS Roulette</title><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TGS Roulette</title><style>
 :root{
   --bg-panel: rgba(9,12,28,.88);
   --panel-border: #6fd3ff;
@@ -23,55 +23,45 @@ footer strong{display:block;font-size:clamp(18px,4vw,40px);color:#fff;text-shado
 footer span{display:block;font-size:clamp(14px,2.8vw,30px);margin-top:8px;color:var(--muted)}
 #status{position:absolute;left:10px;top:10px;background:rgba(10,14,32,.88);border:1px solid rgba(70,217,255,.4);box-shadow:0 0 14px rgba(70,217,255,.18);padding:9px 14px;border-radius:10px;font-size:18px;color:#fff}
 #status.hidden{display:none}
-</style><body><div id="status">Подключение к TikFinity…</div><div id="stage"><header>РУЛЕТКА СТРАДАНИЙ<small id="reason"></small></header><div id="wheelbox"><div id="arrow"></div><canvas id="wheel" width="900" height="900"></canvas></div><footer><strong id="result">Вращение…</strong><span id="desc"></span></footer></div><script>
-const tasks=[
-['Режим снайпера','Весь бой только через прицел наводчика.'],
-['Слепой котёнок','Alt + Z: без интерфейса до первой смерти.'],
-['Ни шагу назад','Не нажимать НАЗАД весь следующий бой.'],
-['Без тормозов','Газ или круиз-контроль до гибели танка.'],
-['Пацифист-разведчик','Лёгкий танк: только разведка и ремонт, без стрельбы.'],
-['Фугасный бог','Только фугасные или дымовые снаряды на один бой.'],
-['Без права на ошибку','Взять только 5 снарядов.'],
-['Без брони','Резервная техника на высоком БР+попытаться сделать фраг.'],
-['Туннельное зрение','Максимальная или минимальная чувствительность мыши на бой.'],
-['Ближний бой','Стрелять только с дистанции до 100 м.'],
-['Выбор чата','Чат выбирает нацию, режим и технику.'],
-['Классика','10 отжиманий.'],
-['День ног','10 приседаний.'],
-['Взрывной присед','10 приседаний с выпрыгиванием.'],
-['Прокачка бицепса','15 повторений.'],
-['Пулемётный хват','Сжимать и разжимать кулаки 30 секунд.'],
-['Цена смерти','5 отжиманий за каждую смерть в следующем бою.'],
-['Джекпот ×2','Следующее задание в двойном объёме.'],
-['Мимо!','Без задания.'],
-['Мут на 5 минут','Мут рандомного зрителя на 5 минут.'],
-['Мут до конца стрима','Мут рандомного зрителя до конца эфира.'],
-['Голос мультяшки','2 минуты необычным голосом.'],
-['Каменное лицо','3 минуты без улыбок и реакций.'],
-['Шёпот ASMR','2 минуты говорить шёпотом.']
-];
-const $=id=>document.getElementById(id),ctx=$('wheel').getContext('2d'),step=2*Math.PI/tasks.length;
-let angle=0,queue=[],busy=false,double=false,coins=0,total=null,likes=0,seen=new Set();
-const palette=['#8B5CF6','#6D5BFF','#3B82F6','#22C7FF','#9B5CFF','#5E7BFF','#34B8FF','#6FD3FF'];
-function draw(){
-  ctx.clearRect(0,0,900,900);
-  tasks.forEach((t,i)=>{
-    let a=angle-Math.PI/2+i*step;
-    ctx.beginPath();ctx.moveTo(450,450);ctx.arc(450,450,438,a,a+step);ctx.closePath();
-    ctx.fillStyle=palette[i%palette.length];ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,.32)';ctx.lineWidth=2;ctx.stroke();
-    ctx.save();ctx.translate(450,450);ctx.rotate(a+step/2);ctx.textAlign='right';
-    ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=4;ctx.font='bold 20px Arial';
-    ctx.fillText(t[0],420,7,345);ctx.restore();
-  });
-  const rg=ctx.createRadialGradient(450,450,10,450,450,90);
-  rg.addColorStop(0,'#15214b'); rg.addColorStop(.7,'#0c1231'); rg.addColorStop(1,'#060914');
-  ctx.beginPath();ctx.arc(450,450,78,0,Math.PI*2);ctx.fillStyle=rg;ctx.fill();
-  ctx.strokeStyle='#6fd3ff';ctx.lineWidth=6;ctx.shadowColor='rgba(70,217,255,.5)';ctx.shadowBlur=16;ctx.stroke();ctx.shadowBlur=0;
-  ctx.fillStyle='#fff';ctx.font='bold 35px Arial';ctx.textAlign='center';ctx.fillText('TGS',450,462)
-}
-draw();
-
+#progress{position:fixed;top:2%;right:3%;z-index:3;width: min(390px,48vw);border:1px solid #6fd3ff;border-radius:12px;padding:12px 16px;background:linear-gradient(130deg,#17132df2,#101d39f5);box-shadow:0 0 15px #3d6bff55;font-size:clamp(12px,2.1vw,21px)}
+.progressline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:bold}.progressline b{color:#46d9ff;font-size:1.28em}.track{height:6px;border-radius:5px;background:#282c53;margin-top:8px;overflow:hidden}.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9b5cff,#3d6bff,#46d9ff);transition:width .15s}
+#overlayQueue{position:fixed;bottom:2%;left:3%;right:3%;z-index:3;border:1px solid #9b5cff77;border-radius:12px;background:#101329ed;padding:10px 15px;box-shadow:0 0 12px #9b5cff33;font-size:clamp(12px,1.9vw,20px)}
+#overlayQueue[hidden],#panel[hidden],#overlay[hidden]{display:none!important}.qrow{display:flex;gap:12px;align-items:baseline;margin-top:7px;overflow-wrap:anywhere}.qrow b{color:#c6a9ff;min-width:2ch}.qrow span{flex:1}.qrow small{font-size:.85em;margin:0;color:#9ce4ff}#stage{z-index:4;inset:8% 0 2%}#wheelbox{width:min(78vw,58vh);margin:14px}#stage.on~#overlayQueue{display:none}#status{z-index:5;max-width:45%;font-size:clamp(11px,1.6vw,18px)}
+#panel{min-height:100vh;background:#0b0e1e;padding:26px;color:#fff;overflow:auto;max-height:100vh}.panelWrap{max-width:850px;margin:auto}.panelTitle{font-size:28px;letter-spacing:-.7px;margin:12px 0 6px}.eyebrow{color:#93baff;font-size:12px;font-weight:700;letter-spacing:2px}.muted{color:#a7b3d2;font-size:14px;line-height:1.5}.panelCard{background:#151a32;border:1px solid #323a63;padding:18px;border-radius:14px;margin:14px 0}.panelFlex{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.panelFlex>*{min-width:0}button,input{font:inherit}button{border:1px solid #5265a7;background:#222d50;color:white;padding:10px 13px;border-radius:8px;cursor:pointer;font-weight:600}button.primary{background:#8051e0;border-color:#9673ed}button:disabled,input:disabled{opacity:.45;cursor:not-allowed}input{width:85px;background:#0b1025;color:white;border:1px solid #506096;padding:10px;border-radius:7px}#connection{font-weight:bold;color:#f4c27b}#connection.ok{color:#79e6c1}#panelList article{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #2d3657;padding:15px 0}#panelList article:first-child{border-top:0}#panelList strong{display:block;font-size:17px;margin:4px 0}#panelList small{font-size:13px;color:#9cd8ff}#panelList .controls{display:flex;gap:5px;flex-wrap:wrap}#panelList .controls button{font-size:12px;padding:7px 9px}.summary{display:flex;gap:18px;flex-wrap:wrap}.metric{flex:1;min-width:110px}.metric b{display:block;font-size:27px;color:#b9a2ff}.metric span{color:#bfc9e7;font-size:13px}.panelCard h2{margin:0 0 12px;font-size:19px}#notice{color:#8adfff;min-height:20px;font-size:13px;margin-top:10px}
+#progress[hidden]{display:none!important}#relayStatus{position:absolute;top:3%;right:3%;z-index:10;background:#11182de8;color:#9ce4ff;padding:8px 12px;border-radius:8px;font-size:16px}#relayStatus[hidden]{display:none}</style></head><body><div id="overlay"><div id="relayStatus" hidden></div><div id="status">Подключение к TikFinity…</div><div id="progress"><div class="progressline"><span>ДО РУЛЕТКИ</span><b id="progressNum">0 / 20</b></div><div class="track"><i id="progressBar"></i></div></div><div id="stage"><header>РУЛЕТКА СТРАДАНИЙ<small id="reason"></small></header><div id="wheelbox"><div id="arrow"></div><canvas id="wheel" width="900" height="900"></canvas></div><footer><strong id="result">Вращение…</strong><span id="desc"></span></footer></div><div id="overlayQueue" hidden></div></div>
+<div id="panel" hidden><div class="panelWrap"><div class="eyebrow">THE GAMING SHOW</div><h1 class="panelTitle">Пульт рулетки</h1><div id="connection">Ожидание оверлея…</div><p class="muted" id="connectionHelp"></p>
+<div class="panelCard"><div class="summary"><div class="metric"><b id="pComments">0 / 20</b><span>Комментарии</span></div><div class="metric"><b id="pPending">0</b><span>Вращения в очереди</span></div><div class="metric"><b id="pTasks">0</b><span>Невыполненные задания</span></div></div></div>
+<div class="panelCard"><div class="panelFlex"><button data-cmd="spin" class="primary">Крутить вручную</button><button data-cmd="toggleQueue">Скрыть / показать очередь на стриме</button><button data-cmd="newSession">Новый эфир</button></div><div class="panelFlex" style="margin-top:12px"><label for="goalInput">Комментариев до рулетки</label><input id="goalInput" type="number" min="1" max="500" value="20"><button data-cmd="goal">Сохранить</button></div><div id="notice"></div></div>
+<div class="panelCard"><h2>Очередь заданий</h2><div id="panelList"></div></div>
+<div class="panelCard"><h2>Резервное управление из чата</h2><p class="muted">Только с аккаунта @thegamingshowwt: !done — выполнить первое; !skip — пропустить первое; !done 3 — выполнить задание №3; !spin — ручное вращение; !queue — показать/скрыть очередь; !goal 20 — изменить порог; !reset — новый эфир (сброс всех заданий).</p></div></div></div>
+<script>const $=id=>document.getElementById(id);
+const query=new URLSearchParams(location.search), panelMode=query.has('panel'), demo=query.has('test'), testMode=query.get('test');
+const KEY='tgs-sport-v1'+(demo?'-demo':''), STATE=KEY+':state', HEART=KEY+':heart', CMD=KEY+':cmd';
+const ownerName='thegamingshowwt', bots=new Set(['nightbot','streamlabs','tikfinity','streamelements','moobot']);
+const sports=[['Классика','10 отжиманий.'],['День ног','10 приседаний.'],['Взрывной присед','10 приседаний с выпрыгиванием.'],['Прокачка бицепса','15 повторений на бицепс.'],['Пулемётный хват','Сжимать и разжимать кулаки 30 секунд.'],['Цена смерти','5 отжиманий за каждую смерть в следующем бою.']];
+const tasks=[...sports.map(([name,desc])=>({name,desc,kind:'streamer',weight:7.5})),...sports.map(([name,desc],i)=>({name,desc:i===5?'5 отжиманий за каждую смерть стримера в следующем бою.':desc,kind:'viewer',weight:7.5})),{name:'Мут на 5 минут',desc:'Мут случайного зрителя на 5 минут.',kind:'mute',weight:8},{name:'Мут до конца стрима',desc:'Мут случайного зрителя до конца эфира.',kind:'mute',weight:2}];
+const TAU=Math.PI*2;let acc=0;for(const task of tasks){task.start=acc;acc+=TAU*task.weight/100;task.end=acc;}
+const fresh=()=>({goal:20,comments:0,pending:[],jobs:[],nextId:1,showQueue:true,seen:[],viewers:{},last:{},lastAck:'',connected:false});
+function readState(){try{const raw=localStorage.getItem(STATE);return raw?{...fresh(),...JSON.parse(raw)}:fresh()}catch{return fresh()}}
+let state=readState(), storageOK=true, angle=0,busy=false,epoch=0,page=0,lastHeartbeat=0;
+function save(){try{localStorage.setItem(STATE,JSON.stringify(state));storageOK=true}catch{storageOK=false}}
+const normalize=v=>String(v??'').trim().toLowerCase().replace(/^@/,'');
+function identity(d){const u=d.user??{};const login=normalize(d.uniqueId??u.uniqueId??d.username??u.username);const id=String(d.userId??u.userId??u.id??login??'');return {login,id:id||login,name:login?'@'+login:String(d.nickname??u.nickname??'').slice(0,60)}}
+function isOwner(d,id){return id.login===ownerName||d.isOwner===true||d.user?.isOwner===true}
+function ignored(d,id){return !id.id||!id.name||bots.has(id.login)||d.isBot===true||d.user?.isBot===true}
+function dedup(e,d){const msg=d.msgId??d.messageId;if(msg==null||msg==='')return false;const key=e+':'+String(msg);if(state.seen.includes(key))return true;state.seen.push(key);if(state.seen.length>3000)state.seen.splice(0,state.seen.length-3000);return false}
+function cleanViewers(now=Date.now()){for(const [id,v] of Object.entries(state.viewers)){if(now-v.at>600000){delete state.viewers[id];delete state.last[id]}}}
+function chooseViewer(){cleanViewers();const pool=Object.values(state.viewers);return pool.length?pool[Math.floor(Math.random()*pool.length)].name:null}
+function pickTask(r=Math.random()){const n=r*TAU;return tasks.findIndex(t=>n<t.end)}
+function queueSpin(reason,n=1){n=Math.floor(Number(n));if(!Number.isFinite(n)||n<1)return;for(let i=0;i<Math.min(n,1000);i++)state.pending.push(String(reason).slice(0,140));save();refresh();run()}
+function handleChat(d,now=Date.now()){const id=identity(d),comment=String(d.comment??d.text??d.message??'').trim();if(!comment)return;if(isOwner(d,id)){if(!dedup('chat',d))chatCommand(comment);return}if(ignored(d,id)||dedup('chat',d))return;cleanViewers(now);const key='u:'+id.id;state.viewers[key]={name:id.name,at:now};const normalized=comment.toLowerCase().replace(/\s+/g,' '),prev=state.last[key];if(prev&&(normalized===prev.text||now-prev.at<5000)){save();return}state.last[key]={text:normalized,at:now};state.comments++;if(state.comments>=state.goal){state.comments-=state.goal;queueSpin(state.goal+' комментариев')}else{save();refresh()}}
+function handleGift(d){const type=Number(d.giftType??d.giftDetails?.giftType??d.gift?.giftType??0);const final=[true,1,'1','true'].includes(d.repeatEnd);if(type===1&&!final)return;if(dedup('gift',d))return;const value=Number(d.diamondCount??d.giftDetails?.diamondCount??d.gift?.diamondCount??0),count=Math.max(1,Math.floor(Number(d.repeatCount)||1));if(value>=1){const name=identity(d).name||'Зритель';queueSpin(name+' • подарок',count)}}
+function event(e,d){if(panelMode)return;if(e==='chat')handleChat(d);else if(e==='gift')handleGift(d)}
+function action(cmd,arg){if(cmd==='spin')queueSpin('Ручной запуск');else if(cmd==='done'||cmd==='skip'){const id=arg==null?state.jobs[0]?.id:Number(arg);state.jobs=state.jobs.filter(j=>j.id!==id)}else if(cmd==='toggleQueue')state.showQueue=!state.showQueue;else if(cmd==='goal'){const n=Number(arg);if(Number.isInteger(n)&&n>=1&&n<=500){state.goal=n;const count=Math.floor(state.comments/n);state.comments%=n;if(count)queueSpin(n+' комментариев',count)}}else if(cmd==='newSession'){epoch++;busy=false;state={...fresh(),goal:state.goal,showQueue:state.showQueue,connected:state.connected};$('stage').classList.remove('on');relayIdle()}save();refresh()}
+function chatCommand(msg){const m=/^!(done|skip|spin|queue|goal|reset)(?:\s+(\d+))?$/i.exec(msg);if(!m)return;action({queue:'toggleQueue',reset:'newSession'}[m[1].toLowerCase()]??m[1].toLowerCase(),m[2])}
+const ctx=$('wheel').getContext('2d');
+const palette=['#7545d8','#9b5cff','#694ce1','#8752ec','#653bc1','#8b5cf6','#2458bc','#226ad6','#3d6bff','#167bb1','#245cbf','#258bd2','#167fa3','#273f85'];
+function draw(){ctx.clearRect(0,0,900,900);tasks.forEach((t,i)=>{const a=angle-Math.PI/2+t.start,b=angle-Math.PI/2+t.end;ctx.beginPath();ctx.moveTo(450,450);ctx.arc(450,450,438,a,b);ctx.closePath();ctx.fillStyle=palette[i];ctx.fill();ctx.strokeStyle='rgba(255,255,255,.32)';ctx.lineWidth=2;ctx.stroke();ctx.save();ctx.translate(450,450);ctx.rotate((a+b)/2);ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=3;ctx.font='bold '+(t.weight===2?18:24)+'px Arial';const label=t.kind==='mute'?t.name:(t.kind==='viewer'?'Чат: ':'Ты: ')+t.name;ctx.fillText(label,420,0,t.weight===2?245:328);ctx.restore()});const rg=ctx.createRadialGradient(450,450,10,450,450,90);rg.addColorStop(0,'#15214b');rg.addColorStop(.7,'#0c1231');rg.addColorStop(1,'#060914');ctx.beginPath();ctx.arc(450,450,78,0,TAU);ctx.fillStyle=rg;ctx.fill();ctx.strokeStyle='#6fd3ff';ctx.lineWidth=6;ctx.shadowColor='rgba(70,217,255,.5)';ctx.shadowBlur=16;ctx.stroke();ctx.shadowBlur=0;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#fff';ctx.font='bold 35px Arial';ctx.fillText('TGS',450,462)}
 let audioCtx=null;
 function ensureAudio(){
   if(!audioCtx){
@@ -98,72 +88,72 @@ function playResult(){ tone('triangle',523,.12,.045,0); tone('triangle',659,.14,
 function playJackpot(){ tone('sine',659,.12,.05,0); tone('sine',784,.12,.05,.09); tone('sine',988,.16,.06,.18); tone('sine',1318,.28,.06,.3); }
 function playMiss(){ tone('sawtooth',300,.08,.03,0); tone('sawtooth',220,.18,.03,.08); }
 
-function enqueue(reason,n=1){ for(let i=0;i<Math.min(n,100);i++) queue.push(reason); run(); }
-function run(){
-  if(busy||!queue.length) return;
-  busy=true; ensureAudio();
-  let reason=queue.shift(), i=Math.floor(Math.random()*tasks.length), start=angle,
-      target=((-(i+.5)*step%(2*Math.PI))+2*Math.PI)%(2*Math.PI),
-      delta=(target-start%(2*Math.PI)+2*Math.PI)%(2*Math.PI)+Math.PI*12,
-      t0=performance.now(), lastTick=-1;
-  $('reason').textContent=reason; $('result').textContent='Вращение…'; $('desc').textContent=''; $('stage').classList.add('on');
-  playSpinStart();
-  function frame(t){
-    let p=Math.min(1,(t-t0)/5500);
-    angle=start+delta*(1-Math.pow(1-p,4));
-    draw();
-    let prog=(angle-target+Math.PI*1000)%(2*Math.PI); // stable positive
-    let tickIndex=Math.floor((prog/step));
-    if(tickIndex!==lastTick){ lastTick=tickIndex; playTick(); }
-    if(p<1) requestAnimationFrame(frame);
-    else {
-      angle=target; draw();
-      const title=tasks[i][0]+(double&&i!==17&&i!==18?' ×2':'');
-      $('result').textContent=title; $('desc').textContent=tasks[i][1];
-      if(i===17){ double=true; playJackpot(); }
-      else if(i===18){ playMiss(); double=false; }
-      else { playResult(); double=false; }
-      setTimeout(()=>{$('stage').classList.remove('on'); setTimeout(()=>{busy=false;run()},350)},8500)
-    }
+
+function safeAudio(fn){try{fn()}catch(e){console.warn('Audio:',e)}}
+const pos=x=>((x%TAU)+TAU)%TAU;
+/* OBS WebSocket v5, local connection only. No credentials in the repository. */
+function obsRelay(options){
+  const cfg=new URLSearchParams(location.hash.slice(1)),password=cfg.get('obs'),port=Number(cfg.get('port')||4455);
+  let ws=null,identified=false,stopped=false,retry=null,serial=0;
+  const tell=(s)=>{try{options.status?.(s)}catch{}};
+  const send=(op,d)=>{if(ws?.readyState===1)ws.send(JSON.stringify({op,d}))};
+  const digest=async(s)=>{const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return btoa(String.fromCharCode(...new Uint8Array(bytes)))};
+  async function onMessage(e,client){
+    if(client!==ws)return;
+    try{
+      const m=JSON.parse(e.data),d=m.d||{};
+      if(m.op===0){
+        const id={rpcVersion:1,eventSubscriptions:options.receive?1:0};
+        if(d.authentication){
+          if(password===null||password===''){tell('Нет пароля OBS');stopped=true;client.close();return}
+          const secret=await digest(password+d.authentication.salt);
+          id.authentication=await digest(secret+d.authentication.challenge);
+        }
+        if(client===ws)send(1,id);
+      }else if(m.op===2){identified=true;tell('OBS подключён');options.ready?.()}
+      else if(m.op===5&&d.eventType==='CustomEvent'){const ev=d.eventData?.eventData??d.eventData;if(ev?.app==='TGS_ROULETTE_V1')options.receive?.(ev.payload)}
+      else if(m.op===7&&d.requestType==='BroadcastCustomEvent'&&!d.requestStatus?.result){tell('OBS отклонил событие')}
+    }catch{tell('Ошибка протокола OBS')}
   }
-  requestAnimationFrame(frame)
-}
-function event(e,d){
-  if(e==='like'){
-    let v=Number(d.totalLikeCount??d.totalLikes),inc=Number(d.likeCount??0);
-    if(Number.isFinite(v)&&v>0){
-      if(total===null){total=v;likes=v%5000;return}
-      if(v<total){total=v;likes=v%5000;coins=0;return}
-      inc=v-total; total=v
-    }
-    if(inc>0){likes+=inc; let n=Math.floor(likes/5000); likes%=5000; if(n) enqueue('5 000 лайков',n)}
+  function connect(){
+    if(stopped)return;
+    if(password===null){tell('Добавьте локальный пароль в ссылку');return}
+    if(!Number.isInteger(port)||port<1||port>65535){tell('Некорректный порт OBS');return}
+    try{
+      const client=new WebSocket('ws://127.0.0.1:'+port);ws=client;identified=false;
+      client.onopen=()=>tell('Авторизация OBS…');
+      client.onmessage=e=>onMessage(e,client);
+      client.onerror=()=>{try{client.close()}catch{}};
+      client.onclose=e=>{if(client!==ws)return;identified=false;const bad=[4005,4006,4008,4009].includes(e.code);if(bad)stopped=true;tell(bad?'Проверьте пароль и настройки OBS':'Ожидание OBS…');if(!stopped)retry=setTimeout(connect,2500)};
+    }catch{tell('Локальное подключение недоступно');retry=setTimeout(connect,2500)}
   }
-  if(e==='gift'){
-    let type=Number(d.giftType??d.giftDetails?.giftType??0);
-    if(type===1&&!(d.repeatEnd===true||d.repeatEnd===1||d.repeatEnd==='1')) return;
-    let id=d.msgId??d.messageId;
-    if(id){ id=String(id); if(seen.has(id)) return; seen.add(id); if(seen.size>2000) seen.delete(seen.values().next().value) }
-    let value=Number(d.diamondCount??d.giftDetails?.diamondCount??d.gift?.diamondCount??0),
-        count=Math.max(1,Number(d.repeatCount)||1),
-        name=d.nickname??d.user?.nickname??d.uniqueId??'Зритель';
-    if(value>=5) enqueue(name+' • подарок '+value+' монет',count);
-    else if(value>0){ coins+=value*count; let n=Math.floor(coins/5); coins%=5; if(n) enqueue(name+' • накоплено 5 монет',n) }
-  }
+  return {start:connect,send(payload){if(!identified)return false;try{send(6,{requestType:'BroadcastCustomEvent',requestId:'tgs-'+Date.now()+'-'+(++serial),requestData:{eventData:{app:'TGS_ROULETTE_V1',payload}}});return true}catch{return false}},close(){stopped=true;clearTimeout(retry);ws?.close()}};
 }
-let socket;
-function connect(){
-  try{
-    socket=new WebSocket('ws://localhost:21213/');
-    socket.onopen=()=>{$('status').textContent='● TikFinity подключён'; setTimeout(()=>$('status').classList.add('hidden'),5000)};
-    socket.onmessage=m=>{try{let x=JSON.parse(m.data); event(x.event,x.data||{})}catch(e){console.warn(e)}};
-    socket.onclose=()=>{$('status').classList.remove('hidden'); $('status').textContent='TikFinity: переподключение…'; setTimeout(connect,2500)};
-    socket.onerror=()=>socket.close()
-  }catch(e){ setTimeout(connect,2500) }
+
+let relayClient=null, relayState={phase:'idle'}, relaySerial=0;
+const relayDebug=query.has('obsdebug');
+function relayStatus(msg){if(relayDebug){const n=$('relayStatus');n.hidden=false;n.textContent=msg}}
+function relayPush(){if(relayClient)relayClient.send(relayState)}
+function relayStart(data){relayState={phase:'spinning',id:Date.now()+'-'+(++relaySerial),...data};relayPush()}
+function relayResult(){if(relayState.phase!=='idle'){relayState={...relayState,phase:'result',resultAt:Date.now()};relayPush()}}
+function relayIdle(){relayState={phase:'idle'};relayPush()}
+function initRelay(){if(panelMode||!new URLSearchParams(location.hash.slice(1)).has('obs'))return;relayClient=obsRelay({status:relayStatus,ready:relayPush});relayClient.start();setInterval(relayPush,1200)}
+
+function run(){if(panelMode||busy||!state.pending.length)return;busy=true;const token=epoch,reason=state.pending.shift(),i=pickTask(),t=tasks[i],who=t.kind==='streamer'?'Стример':chooseViewer();const title=t.kind==='streamer'?t.name:(who?who+' • '+t.name:'Нет активных зрителей');const desc=who?(t.desc+(t.kind==='viewer'?' (добровольно)':t.kind==='mute'?' (вручную)':'')):'Задание пропущено: в чате пока нет подходящих участников.';if(who)state.jobs.push({id:state.nextId++,who,kind:t.kind,name:t.name,desc,source:reason,time:Date.now()});save();refresh();const start=angle,target=pos(-(t.start+t.end)/2),delta=pos(target-pos(start))+TAU*6,t0=performance.now();let lastTick=-1;$('reason').textContent=reason;$('result').textContent='Вращение…';$('desc').textContent='';$('stage').classList.add('on');relayStart({reason,title,desc,start,target,delta,startedAt:Date.now(),spinMs:5500,holdMs:8500});safeAudio(playSpinStart);function frame(now){if(token!==epoch)return;let p=Math.max(0,Math.min(1,(now-t0)/5500));angle=start+delta*(1-Math.pow(1-p,4));draw();const tick=tasks.findIndex(t=>pos(-angle)<t.end);if(tick!==lastTick){lastTick=tick;safeAudio(playTick)}if(p<1)requestAnimationFrame(frame);else{angle=target;draw();$('result').textContent=title;$('desc').textContent=desc;relayResult();safeAudio(playResult);setTimeout(()=>{if(token!==epoch)return;$('stage').classList.remove('on');relayIdle();setTimeout(()=>{if(token!==epoch)return;busy=false;refresh();run()},350)},8500)}}requestAnimationFrame(frame)}
+function el(tag,txt){const n=document.createElement(tag);if(txt!=null)n.textContent=txt;return n}
+function renderOverlay(){ $('progress').hidden=!query.has('inline'); $('progressNum').textContent=state.comments+' / '+state.goal;$('progressBar').style.width=(100*state.comments/state.goal)+'%';const q=$('overlayQueue');q.hidden=!state.showQueue||!state.jobs.length;if(q.hidden)return;let pages=Math.max(1,Math.ceil(state.jobs.length/3));page%=pages;const line=el('div');line.className='progressline';line.append(el('span','ОЧЕРЕДЬ • '+state.jobs.length),el('b',pages>1?(page+1)+' / '+pages:''));q.replaceChildren(line);for(const j of state.jobs.slice(page*3,page*3+3)){const row=el('div');row.className='qrow';row.append(el('b','#'+j.id),el('span',j.who+' — '+j.desc));q.append(row)}}
+function refresh(){if(!panelMode)renderOverlay()}
+let socket,statusTimer;function connect(){if(panelMode||demo)return;try{socket=new WebSocket('ws://localhost:21213/');socket.onopen=()=>{state.connected=true;save();$('status').textContent='● TikFinity подключён';clearTimeout(statusTimer);statusTimer=setTimeout(()=>$('status').classList.add('hidden'),5000)};socket.onmessage=m=>{try{const x=JSON.parse(m.data);event(x.event,x.data||{})}catch(e){console.warn(e)}};socket.onclose=()=>{state.connected=false;save();clearTimeout(statusTimer);$('status').classList.remove('hidden');$('status').textContent='TikFinity: переподключение…';setTimeout(connect,2500)};socket.onerror=()=>socket.close()}catch{setTimeout(connect,2500)}}
+function send(cmd,arg){try{const nonce=Date.now()+'-'+Math.random();localStorage.setItem(CMD,JSON.stringify({cmd,arg,nonce}));$('notice').textContent='Команда отправлена, ожидаем подтверждение…'}catch{$('notice').textContent='Локальное хранилище недоступно.'}}
+let lastAck='';function panelRender(){state=readState();let heartbeat=0;try{heartbeat=Number(localStorage.getItem(HEART)||0)}catch{}const alive=Date.now()-heartbeat<8000;$('connection').classList.toggle('ok',alive);$('connection').textContent=alive?'● Оверлей на связи':'● Оверлей не синхронизирован';$('connectionHelp').textContent=alive?(demo?'Тестовый режим.':'TikFinity: '+(state.connected?'подключён':'ожидание подключения')):'Если LIVE Studio работает, но здесь нет связи, браузеры используют разные хранилища. Очередь доступна в оверлее, управляй через команды своего аккаунта.';$('pComments').textContent=state.comments+' / '+state.goal;$('pPending').textContent=state.pending.length;$('pTasks').textContent=state.jobs.length;if(document.activeElement!==$('goalInput'))$('goalInput').value=state.goal;document.querySelectorAll('[data-cmd]').forEach(b=>b.disabled=!alive);$('goalInput').disabled=!alive;const list=$('panelList');list.replaceChildren();if(!state.jobs.length){list.append(el('p','Пока нет невыполненных заданий.'));return}for(const j of state.jobs){const item=el('article'),left=el('div'),buttons=el('div');left.append(el('small','#'+j.id+' • '+j.who+' • '+j.source),el('strong',j.name),el('div',j.desc));buttons.className='controls';for(const [cmd,label] of [['done','Выполнено'],['skip','Пропустить']]){const b=el('button',label);b.disabled=!alive;b.onclick=()=>send(cmd,j.id);buttons.append(b)}item.append(left,buttons);list.append(item)}}
+if(panelMode){$('overlay').hidden=true;$('panel').hidden=false;document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{const cmd=b.dataset.cmd;if(cmd==='newSession'&&!confirm('Сбросить все задания и начать новый эфир?'))return;send(cmd,cmd==='goal'?Number($('goalInput').value):undefined)});panelRender();setInterval(()=>{let s=readState();if(s.lastAck&&s.lastAck!==lastAck){lastAck=s.lastAck;$('notice').textContent='Команда выполнена.'}panelRender()},1000)}
+else{
+  if(demo){state=fresh();$('status').textContent='Тестовый режим';setTimeout(()=>$('status').classList.add('hidden'),3500)}
+  draw();refresh();save();initRelay();try{localStorage.setItem(HEART,String(Date.now()))}catch{}
+  window.addEventListener('storage',e=>{if(e.key!==CMD||!e.newValue)return;try{const c=JSON.parse(e.newValue);if(c.nonce===state.lastAck)return;action(c.cmd,c.arg);state.lastAck=c.nonce;save()}catch{}});
+  setInterval(()=>{try{localStorage.setItem(HEART,String(Date.now()))}catch{}},2500);
+  setInterval(()=>{page++;renderOverlay()},5500);
+  document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();action('spin')}});document.addEventListener('pointerdown',()=>safeAudio(ensureAudio),{passive:true});document.addEventListener('click',()=>safeAudio(ensureAudio),{passive:true});
+  if(demo){setTimeout(()=>{const now=Date.now();for(let i=0;i<20;i++){const name='test_viewer_'+(i%4+1);const d={uniqueId:name,userId:name,comment:'Тест '+i,msgId:'demo-'+i};if(testMode==='chat')handleChat(d,now+i*5100);else state.viewers['u:'+name]={name:'@'+name,at:now}}if(testMode==='gift')handleGift({uniqueId:'test_gifter',diamondCount:1,repeatCount:1,msgId:'gift-test'});else if(testMode==='queue')queueSpin('Тест очереди',3);else if(testMode!=='chat')queueSpin('Тестовое вращение');save();refresh()},1500)}else{connect();run()}
 }
-connect();
-const q=new URLSearchParams(location.search);
-if(q.has('test')) setTimeout(()=>enqueue('Тестовое вращение'),1500);
-document.addEventListener('keydown',e=>{ if(e.code==='Space'){ e.preventDefault(); enqueue('Ручной запуск') }});
-document.addEventListener('pointerdown',()=>ensureAudio(),{passive:true});
-document.addEventListener('click',()=>ensureAudio(),{passive:true});
 </script></body></html>

@@ -1,0 +1,100 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TGS — YouTube Mirror</title><style>
+:root{
+  --bg-panel: rgba(9,12,28,.88);
+  --panel-border: #6fd3ff;
+  --panel-glow: rgba(55,190,255,.35);
+  --purple: #9b5cff;
+  --blue: #3d6bff;
+  --cyan: #46d9ff;
+  --text: #ffffff;
+  --muted: #cde8ff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:transparent;color:var(--text);font-family:Arial,sans-serif;overflow:hidden}
+#stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;transition:opacity .25s}
+#stage.on{opacity:1}
+header,footer{background:linear-gradient(180deg, rgba(17,22,49,.96), rgba(8,12,28,.92));border:2px solid var(--panel-border);border-radius:16px;text-align:center;padding:12px 20px;width:86%;max-width:850px;box-shadow:0 0 0 1px rgba(155,92,255,.35) inset,0 0 22px var(--panel-glow),0 6px 24px rgba(0,0,0,.45)}
+header{font-weight:900;font-size:clamp(16px,4vw,42px);letter-spacing:2px;text-shadow:0 0 14px rgba(70,217,255,.35)}
+small{display:block;color:var(--muted);font-size:clamp(12px,2.4vw,25px);letter-spacing:0;margin-top:5px}
+#wheelbox{position:relative;width:min(78vw,64vh);aspect-ratio:1;margin:20px}
+canvas{width:100%;height:100%;filter:drop-shadow(0 0 16px rgba(70,217,255,.28)) drop-shadow(0 10px 16px rgba(0,0,0,.36))}
+#arrow{position:absolute;z-index:2;top:-12px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:46px solid var(--cyan);filter:drop-shadow(0 0 8px rgba(70,217,255,.55))}
+footer strong{display:block;font-size:clamp(18px,4vw,40px);color:#fff;text-shadow:0 0 12px rgba(155,92,255,.4)}
+footer span{display:block;font-size:clamp(14px,2.8vw,30px);margin-top:8px;color:var(--muted)}
+#status{position:absolute;left:10px;top:10px;background:rgba(10,14,32,.88);border:1px solid rgba(70,217,255,.4);box-shadow:0 0 14px rgba(70,217,255,.18);padding:9px 14px;border-radius:10px;font-size:18px;color:#fff}
+#status.hidden{display:none}
+#progress{position:fixed;top:2%;right:3%;z-index:3;width: min(390px,48vw);border:1px solid #6fd3ff;border-radius:12px;padding:12px 16px;background:linear-gradient(130deg,#17132df2,#101d39f5);box-shadow:0 0 15px #3d6bff55;font-size:clamp(12px,2.1vw,21px)}
+.progressline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:bold}.progressline b{color:#46d9ff;font-size:1.28em}.track{height:6px;border-radius:5px;background:#282c53;margin-top:8px;overflow:hidden}.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9b5cff,#3d6bff,#46d9ff);transition:width .15s}
+#overlayQueue{position:fixed;bottom:2%;left:3%;right:3%;z-index:3;border:1px solid #9b5cff77;border-radius:12px;background:#101329ed;padding:10px 15px;box-shadow:0 0 12px #9b5cff33;font-size:clamp(12px,1.9vw,20px)}
+#overlayQueue[hidden],#panel[hidden],#overlay[hidden]{display:none!important}.qrow{display:flex;gap:12px;align-items:baseline;margin-top:7px;overflow-wrap:anywhere}.qrow b{color:#c6a9ff;min-width:2ch}.qrow span{flex:1}.qrow small{font-size:.85em;margin:0;color:#9ce4ff}#stage{z-index:4;inset:8% 0 2%}#wheelbox{width:min(78vw,58vh);margin:14px}#stage.on~#overlayQueue{display:none}#status{z-index:5;max-width:45%;font-size:clamp(11px,1.6vw,18px)}
+#panel{min-height:100vh;background:#0b0e1e;padding:26px;color:#fff;overflow:auto;max-height:100vh}.panelWrap{max-width:850px;margin:auto}.panelTitle{font-size:28px;letter-spacing:-.7px;margin:12px 0 6px}.eyebrow{color:#93baff;font-size:12px;font-weight:700;letter-spacing:2px}.muted{color:#a7b3d2;font-size:14px;line-height:1.5}.panelCard{background:#151a32;border:1px solid #323a63;padding:18px;border-radius:14px;margin:14px 0}.panelFlex{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.panelFlex>*{min-width:0}button,input{font:inherit}button{border:1px solid #5265a7;background:#222d50;color:white;padding:10px 13px;border-radius:8px;cursor:pointer;font-weight:600}button.primary{background:#8051e0;border-color:#9673ed}button:disabled,input:disabled{opacity:.45;cursor:not-allowed}input{width:85px;background:#0b1025;color:white;border:1px solid #506096;padding:10px;border-radius:7px}#connection{font-weight:bold;color:#f4c27b}#connection.ok{color:#79e6c1}#panelList article{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #2d3657;padding:15px 0}#panelList article:first-child{border-top:0}#panelList strong{display:block;font-size:17px;margin:4px 0}#panelList small{font-size:13px;color:#9cd8ff}#panelList .controls{display:flex;gap:5px;flex-wrap:wrap}#panelList .controls button{font-size:12px;padding:7px 9px}.summary{display:flex;gap:18px;flex-wrap:wrap}.metric{flex:1;min-width:110px}.metric b{display:block;font-size:27px;color:#b9a2ff}.metric span{color:#bfc9e7;font-size:13px}.panelCard h2{margin:0 0 12px;font-size:19px}#notice{color:#8adfff;min-height:20px;font-size:13px;margin-top:10px}
+#progress[hidden]{display:none!important}#mirrorStatus{position:fixed;top:12px;left:12px;background:#151b35ea;border:1px solid #6fd3ff;border-radius:8px;padding:8px 12px;font:18px Arial;color:#bdeaff;z-index:9}#mirrorStatus[hidden]{display:none}</style></head><body><div id="mirrorStatus" hidden></div><div id="stage"><header>РУЛЕТКА СТРАДАНИЙ<small id="reason"></small></header><div id="wheelbox"><div id="arrow"></div><canvas id="wheel" width="900" height="900"></canvas></div><footer><strong id="result">Вращение…</strong><span id="desc"></span></footer></div><script>
+const $=id=>document.getElementById(id),query=new URLSearchParams(location.search);
+let angle=0;
+const sports=[['Классика','10 отжиманий.'],['День ног','10 приседаний.'],['Взрывной присед','10 приседаний с выпрыгиванием.'],['Прокачка бицепса','15 повторений на бицепс.'],['Пулемётный хват','Сжимать и разжимать кулаки 30 секунд.'],['Цена смерти','5 отжиманий за каждую смерть в следующем бою.']];
+const tasks=[...sports.map(([name,desc])=>({name,desc,kind:'streamer',weight:7.5})),...sports.map(([name,desc],i)=>({name,desc:i===5?'5 отжиманий за каждую смерть стримера в следующем бою.':desc,kind:'viewer',weight:7.5})),{name:'Мут на 5 минут',desc:'Мут случайного зрителя на 5 минут.',kind:'mute',weight:8},{name:'Мут до конца стрима',desc:'Мут случайного зрителя до конца эфира.',kind:'mute',weight:2}];
+const TAU=Math.PI*2;let acc=0;for(const task of tasks){task.start=acc;acc+=TAU*task.weight/100;task.end=acc;}
+const ctx=$('wheel').getContext('2d');
+const palette=['#7545d8','#9b5cff','#694ce1','#8752ec','#653bc1','#8b5cf6','#2458bc','#226ad6','#3d6bff','#167bb1','#245cbf','#258bd2','#167fa3','#273f85'];
+function draw(){ctx.clearRect(0,0,900,900);tasks.forEach((t,i)=>{const a=angle-Math.PI/2+t.start,b=angle-Math.PI/2+t.end;ctx.beginPath();ctx.moveTo(450,450);ctx.arc(450,450,438,a,b);ctx.closePath();ctx.fillStyle=palette[i];ctx.fill();ctx.strokeStyle='rgba(255,255,255,.32)';ctx.lineWidth=2;ctx.stroke();ctx.save();ctx.translate(450,450);ctx.rotate((a+b)/2);ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=3;ctx.font='bold '+(t.weight===2?18:24)+'px Arial';const label=t.kind==='mute'?t.name:(t.kind==='viewer'?'Чат: ':'Ты: ')+t.name;ctx.fillText(label,420,0,t.weight===2?245:328);ctx.restore()});const rg=ctx.createRadialGradient(450,450,10,450,450,90);rg.addColorStop(0,'#15214b');rg.addColorStop(.7,'#0c1231');rg.addColorStop(1,'#060914');ctx.beginPath();ctx.arc(450,450,78,0,TAU);ctx.fillStyle=rg;ctx.fill();ctx.strokeStyle='#6fd3ff';ctx.lineWidth=6;ctx.shadowColor='rgba(70,217,255,.5)';ctx.shadowBlur=16;ctx.stroke();ctx.shadowBlur=0;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle='#fff';ctx.font='bold 35px Arial';ctx.fillText('TGS',450,462)}
+/* OBS WebSocket v5, local connection only. No credentials in the repository. */
+function obsRelay(options){
+  const cfg=new URLSearchParams(location.hash.slice(1)),password=cfg.get('obs'),port=Number(cfg.get('port')||4455);
+  let ws=null,identified=false,stopped=false,retry=null,serial=0;
+  const tell=(s)=>{try{options.status?.(s)}catch{}};
+  const send=(op,d)=>{if(ws?.readyState===1)ws.send(JSON.stringify({op,d}))};
+  const digest=async(s)=>{const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return btoa(String.fromCharCode(...new Uint8Array(bytes)))};
+  async function onMessage(e,client){
+    if(client!==ws)return;
+    try{
+      const m=JSON.parse(e.data),d=m.d||{};
+      if(m.op===0){
+        const id={rpcVersion:1,eventSubscriptions:options.receive?1:0};
+        if(d.authentication){
+          if(password===null||password===''){tell('Нет пароля OBS');stopped=true;client.close();return}
+          const secret=await digest(password+d.authentication.salt);
+          id.authentication=await digest(secret+d.authentication.challenge);
+        }
+        if(client===ws)send(1,id);
+      }else if(m.op===2){identified=true;tell('OBS подключён');options.ready?.()}
+      else if(m.op===5&&d.eventType==='CustomEvent'){const ev=d.eventData?.eventData??d.eventData;if(ev?.app==='TGS_ROULETTE_V1')options.receive?.(ev.payload)}
+      else if(m.op===7&&d.requestType==='BroadcastCustomEvent'&&!d.requestStatus?.result){tell('OBS отклонил событие')}
+    }catch{tell('Ошибка протокола OBS')}
+  }
+  function connect(){
+    if(stopped)return;
+    if(password===null){tell('Добавьте локальный пароль в ссылку');return}
+    if(!Number.isInteger(port)||port<1||port>65535){tell('Некорректный порт OBS');return}
+    try{
+      const client=new WebSocket('ws://127.0.0.1:'+port);ws=client;identified=false;
+      client.onopen=()=>tell('Авторизация OBS…');
+      client.onmessage=e=>onMessage(e,client);
+      client.onerror=()=>{try{client.close()}catch{}};
+      client.onclose=e=>{if(client!==ws)return;identified=false;const bad=[4005,4006,4008,4009].includes(e.code);if(bad)stopped=true;tell(bad?'Проверьте пароль и настройки OBS':'Ожидание OBS…');if(!stopped)retry=setTimeout(connect,2500)};
+    }catch{tell('Локальное подключение недоступно');retry=setTimeout(connect,2500)}
+  }
+  return {start:connect,send(payload){if(!identified)return false;try{send(6,{requestType:'BroadcastCustomEvent',requestId:'tgs-'+Date.now()+'-'+(++serial),requestData:{eventData:{app:'TGS_ROULETTE_V1',payload}}});return true}catch{return false}},close(){stopped=true;clearTimeout(retry);ws?.close()}};
+}
+
+let current=null,lastSeen=0,debug=query.has('debug'),framePending=false;
+function status(msg){if(debug){$('mirrorStatus').hidden=false;$('mirrorStatus').textContent=msg}}
+function hide(){current=null;$('stage').classList.remove('on')}
+function receive(p){
+  if(!p||typeof p!=='object')return;
+  if(p.phase==='idle'){hide();return}
+  if(!['spinning','result'].includes(p.phase)||typeof p.id!=='string'||typeof p.title!=='string'||typeof p.desc!=='string'||typeof p.reason!=='string'||![p.start,p.target,p.delta,p.startedAt,p.spinMs,p.holdMs].every(Number.isFinite)||p.spinMs!==5500||p.holdMs!==8500)return;
+  if(p.phase==='result'&&!Number.isFinite(p.resultAt))return;
+  const newSpin=!current||current.id!==p.id;
+  current=p;lastSeen=Date.now();$('reason').textContent=p.reason;
+  if(newSpin&&p.phase==='spinning'){$('result').textContent='Вращение…';$('desc').textContent=''}
+  $('stage').classList.add('on');if(!framePending){framePending=true;requestAnimationFrame(frame)}
+}
+function frame(){
+  framePending=false;if(!current)return;const now=Date.now(),p=current;
+  if(now-lastSeen>18000||(p.phase==='result'&&now-p.resultAt>p.holdMs+1000)){hide();return}
+  if(p.phase==='spinning'){const progress=Math.max(0,Math.min(1,(now-p.startedAt)/p.spinMs));angle=p.start+p.delta*(1-Math.pow(1-progress,4));$('result').textContent='Вращение…';$('desc').textContent=''}
+  else{angle=p.target;$('result').textContent=p.title;$('desc').textContent=p.desc}
+  draw();framePending=true;requestAnimationFrame(frame)
+}
+draw();const client=obsRelay({status,receive,ready:()=>status('OBS подключён • ожидание рулетки')});client.start();
+</script></body></html>
