@@ -66,11 +66,11 @@ function obsRelay(options){
     if(password===null){tell('Добавьте локальный пароль в ссылку');return}
     if(!Number.isInteger(port)||port<1||port>65535){tell('Некорректный порт OBS');return}
     try{
-      const client=new WebSocket('ws://127.0.0.1:'+port);ws=client;identified=false;
+      const client=new WebSocket('ws://127.0.0.1:'+port,'obswebsocket.json');ws=client;identified=false;
       client.onopen=()=>tell('Авторизация OBS…');
       client.onmessage=e=>onMessage(e,client);
       client.onerror=()=>{try{client.close()}catch{}};
-      client.onclose=e=>{if(client!==ws)return;identified=false;const bad=[4005,4006,4008,4009].includes(e.code);if(bad)stopped=true;tell(bad?'Проверьте пароль и настройки OBS':'Ожидание OBS…');if(!stopped)retry=setTimeout(connect,2500)};
+      client.onclose=e=>{if(client!==ws)return;identified=false;const bad=[4002,4003,4004,4005,4006,4007,4008,4009,4010,4011,4012].includes(e.code);if(bad)stopped=true;const why=({4009:'Пароль OBS не принят',4005:'Некорректный параметр протокола OBS',4008:'Повторная авторизация OBS',4010:'Несовместимая версия OBS WebSocket',4011:'Сеанс OBS остановлен'})[e.code]||(bad?'Ошибка протокола OBS':'Ожидание OBS');tell(why+' (код '+e.code+')');if(!stopped)retry=setTimeout(connect,2500)};
     }catch{tell('Локальное подключение недоступно');retry=setTimeout(connect,2500)}
   }
   return {start:connect,send(payload){if(!identified)return false;try{send(6,{requestType:'BroadcastCustomEvent',requestId:'tgs-'+Date.now()+'-'+(++serial),requestData:{eventData:{app:'TGS_ROULETTE_V1',payload}}});return true}catch{return false}},close(){stopped=true;clearTimeout(retry);ws?.close()}};
